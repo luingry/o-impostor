@@ -18,9 +18,9 @@ const start = (state: State) => run(state, { type: 'start', ...createRound(state
 describe('palavras', () => {
   it('não tem palavra repetida nem vazia dentro da categoria', () => {
     for (const c of CATEGORIES) {
-      expect(new Set(c.words).size, c.name).toBe(c.words.length)
+      expect(new Set(c.words.map((w) => w.toLowerCase())).size, c.name).toBe(c.words.length)
       expect(c.words.every((w) => w.length > 0)).toBe(true)
-      expect(c.words.length, c.name).toBeGreaterThanOrEqual(40)
+      expect(c.words.length, c.name).toBeGreaterThanOrEqual(100)
     }
   })
 
@@ -76,6 +76,15 @@ describe('estado salvo', () => {
     const s = load({ ...old, round, settings: { ...old.settings, hint: false } })
     expect([s.phase, s.round, s.settings.hint]).toEqual(['home', null, 'none'])
     expect(s.settings.players).toHaveLength(4)
+  })
+
+  it('inclui categorias novas só para quem jogava com todas', () => {
+    const ids = CATEGORIES.map((c) => c.id)
+    const s = setup(4)
+    const old = (categories: string[]) => load({ ...s, known: undefined, settings: { ...s.settings, categories } }).settings.categories
+    expect(old(ids.slice(0, 12))).toEqual(ids)
+    expect(old(ids.slice(0, 11))).toEqual(ids.slice(0, 11))
+    expect(load({ ...s, settings: { ...s.settings, categories: ids.slice(0, 12) } }).settings.categories).toHaveLength(12)
   })
 
   it('retoma a rodada em andamento', () => {

@@ -53,7 +53,7 @@ Juntem de 3 a 16 pessoas e um celular. Não precisa de conta nem de internet dep
 <img src="docs/ajustes.webp" alt="Ajustes da partida: dica para o impostor, tempo de conversa e categorias" width="250" align="right" />
 
 - **Tempo:** de 30 segundos a 15 minutos, ou sem limite. Dá para pausar e somar 1 minuto no meio da conversa.
-- **Categorias:** 12 temas com 40 palavras ou mais cada, de Comida a Personagens. As palavras não se repetem até acabarem.
+- **Categorias:** 24 temas com mais de 100 palavras cada, de Comida a Terror. As palavras não se repetem até acabarem.
 - **Impostores:** até 3, conforme o número de jogadores.
 - **Dica para o impostor:** escolha entre a categoria, uma palavra parecida (a palavra é Pizza, ele vê Lasanha) ou nenhuma.
 - **Esqueceu a palavra?** Reveja sua carta sem parar a rodada.

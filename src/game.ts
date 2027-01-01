@@ -52,6 +52,8 @@ export interface State {
   round: Round | null
   scores: Record<string, number>
   used: string[]
+  /** Quantas categorias existiam quando o estado foi salvo. */
+  known: number
 }
 
 export type Rng = () => number
@@ -226,6 +228,7 @@ export const initialState = (): State => ({
   round: null,
   scores: {},
   used: [],
+  known: CATEGORIES.length,
 })
 
 export function loadState(): State {
@@ -235,10 +238,13 @@ export function loadState(): State {
     if (!saved?.settings?.players?.length) return fresh
     const settings = clampSettings({ ...fresh.settings, ...saved.settings })
     settings.categories = settings.categories.filter((id) => CATEGORIES.some((c) => c.id === id))
+    // Quem jogava com todas as categorias continua com todas quando entram novas.
+    const known = saved.known ?? 12
+    if (CATEGORIES.slice(0, known).every((c) => settings.categories.includes(c.id))) settings.categories = fresh.settings.categories
     // Versão 1.0 guardava a dica como sim/não e rodadas sem palavra parecida.
     if (typeof settings.hint === 'boolean') settings.hint = settings.hint ? 'category' : 'none'
     const stale = saved.round && !saved.round.similar
-    return { ...fresh, ...saved, settings, ...(stale && { phase: 'home', round: null }) }
+    return { ...fresh, ...saved, known: fresh.known, settings, ...(stale && { phase: 'home', round: null }) }
   } catch {
     return fresh
   }
