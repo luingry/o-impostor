@@ -87,7 +87,8 @@ main:focus { outline: none; }
 .home h1 { font-size: 15.6cqw; line-height: 0.92; letter-spacing: -0.02em; margin-left: -0.03em; }
 .home h1 span { display: block; font-size: 0.5em; }
 .home-copy p { font-size: 1.125rem; text-wrap: balance; margin-bottom: 6px; }
-.home-links { display: flex; gap: 10px; }
+.home-links { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.home-links .btn { padding-inline: 8px; }
 .home-sound { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: 12px; background: var(--ink); }
 
 /* Preparação */
