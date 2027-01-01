@@ -89,6 +89,8 @@ pnpm build    # gera dist/
 | [`src/sound.ts`](src/sound.ts) | Sons, sintetizados no próprio navegador |
 | [`art/`](art) | Prompts e exportação das ilustrações |
 
+Cada push na `main` roda os testes e, se passarem, publica o site pela Cloudflare.
+
 **Quer sugerir palavras?** Edite `src/words.ts` e abra um pull request. Ponha a palavra no grupo das parecidas, porque a dica do impostor sai dali. Uma categoria nova também precisa de um ícone em `public/img/cat/<id>.webp`.
 
 As ilustrações foram geradas com Gemini.
