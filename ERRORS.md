@@ -14,3 +14,8 @@
 - **Sintoma:** depois de publicar, o celular continua mostrando a versão anterior.
 - **Causa:** o service worker serve a cópia guardada e baixa a nova em segundo plano, sem recarregar a página. App aberto entre os recentes nem verifica.
 - **Solução:** `src/update.ts` procura versão nova ao abrir, ao voltar para o app e de hora em hora, e recarrega fora da partida.
+
+## App mais alto que a tela ao voltar do segundo plano
+- **Sintoma:** ao retomar o app, a tela cresce um pouco, os botões de baixo ficam cortados e a página rola.
+- **Causa provável:** `html` media `100%` e `.app` media `100dvh`. Com o `dvh` desatualizado, a diferença vira rolagem (reproduzido simulando as duas medidas diferentes; não observado em aparelho).
+- **Solução:** `.app` fica com `position: fixed; inset: 0` e o documento não rola. Não usar `dvh` na altura do app.

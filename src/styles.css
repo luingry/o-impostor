@@ -15,7 +15,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-html, body, #root { height: 100%; }
+html, body { height: 100%; overflow: hidden; }
 body {
   background: var(--ink);
   color: var(--bone);
@@ -31,7 +31,8 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; text-
 :focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
 main:focus, .sheet-body:focus { outline: none; }
 
-.app { position: relative; height: 100dvh; max-width: 480px; margin-inline: auto; overflow: hidden; background: var(--ink); container-type: inline-size; }
+/* Preso à janela, sem dvh: ao retomar o app, o Android pode devolver um dvh antigo, e a página passava a rolar. */
+.app { position: fixed; inset: 0; max-width: 480px; margin-inline: auto; overflow: hidden; overflow: clip; background: var(--ink); container-type: inline-size; }
 @media (min-width: 520px) {
   body { background: var(--red-deep); }
   .app { box-shadow: 0 0 0 6px var(--ink); }
@@ -237,7 +238,7 @@ main:focus, .sheet-body:focus { outline: none; }
 @keyframes fall { to { transform: translateY(420px) rotate(var(--turn)); } }
 
 /* Folhas */
-.sheet { width: 100%; max-width: 480px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; color: var(--bone); background: var(--panel); border-radius: 24px 18px 0 0 / 18px 25px 0 0; overflow: auto; animation: rise 0.35s var(--ease); }
+.sheet { width: 100%; max-width: 480px; max-height: 92%; margin: auto auto 0; padding: 0; border: 0; color: var(--bone); background: var(--panel); border-radius: 24px 18px 0 0 / 18px 25px 0 0; overflow: auto; animation: rise 0.35s var(--ease); }
 .sheet::backdrop { background: rgb(12 5 6 / 0.72); animation: fade 0.25s; }
 .sheet-body { display: grid; gap: 18px; padding: 26px 20px max(20px, env(safe-area-inset-bottom)); container-type: inline-size; }
 .sheet h2 { font-size: 1.5rem; }
