@@ -176,6 +176,7 @@ export function SecretCard({ round, playerId, hint, onSeen }: SecretCardProps) {
         {/* As duas artes carregam sempre, para o tempo de abertura ser igual. */}
         <img src="/img/inocente.webp" alt="" hidden={impostor} draggable={false} />
         <img src="/img/impostor.webp" alt="" hidden={!impostor} draggable={false} />
+        {!impostor && <span className="card-role">Você é inocente</span>}
         <span className="card-text">
           <small>{impostor ? 'Você é o' : 'A palavra é'}</small>
           <strong style={fit(secret, 13)}>{decoded}</strong>
