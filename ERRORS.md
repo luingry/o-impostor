@@ -9,3 +9,8 @@
 - **Sintoma:** lasca de outro desenho na borda e ícones descentralizados.
 - **Causa:** o Gemini não respeita a grade exata, então dividir a folha em células iguais corta errado.
 - **Solução:** `art/recorta.py` acha os vãos entre os desenhos e centraliza cada um.
+
+## Versão nova não aparece para quem já abriu o jogo
+- **Sintoma:** depois de publicar, o celular continua mostrando a versão anterior.
+- **Causa:** o service worker serve a cópia guardada e baixa a nova em segundo plano, sem recarregar a página. App aberto entre os recentes nem verifica.
+- **Solução:** `src/update.ts` procura versão nova ao abrir, ao voltar para o app e de hora em hora, e recarrega fora da partida.

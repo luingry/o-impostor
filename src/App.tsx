@@ -5,6 +5,7 @@ import { Deal, Guess, Home, Ready, Result, Reveal, Talk, Vote } from './screens'
 import { Setup } from './setup'
 import { setSoundEnabled } from './sound'
 import { Button, Sheet } from './ui'
+import { useAutoUpdate } from './update'
 
 const ART = ['inocente', 'impostor', 'vit_inocentes', 'vit_impostor']
 
@@ -41,6 +42,7 @@ export function App() {
 
   setSoundEnabled(settings.sound)
   useWakeLock(playing)
+  useAutoUpdate(phase === 'home' || phase === 'setup')
   useEffect(() => saveState(state), [state])
 
   useEffect(() => {
