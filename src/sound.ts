@@ -41,6 +41,11 @@ export const sfx = {
     tone(140, 0, 0.22, 'sine', 0.18, 420)
     buzz(12)
   },
+  warn: () => {
+    tone(196, 0, 0.14, 'square', 0.07)
+    tone(147, 0.13, 0.22, 'square', 0.07)
+    buzz([50, 50, 50])
+  },
   tick: () => {
     tone(900, 0, 0.05, 'square', 0.05)
     buzz(15)

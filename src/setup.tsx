@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useRef, type Dispatch } from 'react'
+import { useRef, useState, type Dispatch } from 'react'
 import {
   MAX_PLAYERS, MAX_SECONDS, MIN_PLAYERS, MIN_SECONDS, NAME_MAX, maxImpostors, newId,
   type Action, type Hint, type State,
@@ -24,6 +24,7 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
   const limit = maxImpostors(players.length)
   const chosen = categories.length
   const cats = useRef<HTMLElement>(null)
+  const [warned, setWarned] = useState(0)
 
   const addPlayer = () => {
     if (players.length >= MAX_PLAYERS) return
@@ -35,7 +36,15 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
     if (inputs && index + 1 < inputs.length) inputs[index + 1].focus()
     else addPlayer()
   }
+  const tryStart = () => {
+    if (chosen) return onStart()
+    sfx.warn()
+    setWarned(warned + 1)
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    cats.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+  }
   const toggle = (id: string) => {
+    setWarned(0)
     sfx.tap()
     set({ categories: categories.includes(id) ? categories.filter((c) => c !== id) : [...categories, id] })
   }
@@ -164,13 +173,11 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
       </section>
 
       <footer className="dock">
-        {chosen ? (
-          <Button onClick={onStart}>Distribuir cartas</Button>
-        ) : (
-          <Button onClick={() => cats.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
-            Escolher categorias
-          </Button>
+        {warned > 0 && !chosen && (
+          // A chave nova repete o tremor a cada tentativa.
+          <p key={warned} className="warning" role="alert">Selecione pelo menos uma categoria para começar.</p>
         )}
+        <Button onClick={tryStart}>Distribuir cartas</Button>
       </footer>
     </Screen>
   )
