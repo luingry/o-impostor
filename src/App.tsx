@@ -6,10 +6,6 @@ import { Setup } from './setup'
 import { setSoundEnabled } from './sound'
 import { Button, Sheet } from './ui'
 
-interface InstallEvent extends Event {
-  prompt: () => Promise<void>
-}
-
 const ART = ['inocente', 'impostor', 'vit_inocentes', 'vit_impostor']
 
 /** Mantém a tela acesa enquanto `on`; o navegador solta a trava ao sair da aba. */
@@ -40,7 +36,6 @@ function useWakeLock(on: boolean) {
 export function App() {
   const [state, dispatch] = useReducer(reducer, undefined, loadState)
   const [leaving, setLeaving] = useState(false)
-  const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null)
   const { phase, round, settings } = state
   const playing = phase !== 'home' && phase !== 'setup' && phase !== 'result'
 
@@ -50,17 +45,6 @@ export function App() {
 
   useEffect(() => {
     for (const name of ART) new Image().src = `/img/${name}.webp`
-    const offer = (e: Event) => {
-      e.preventDefault()
-      setInstallEvent(e as InstallEvent)
-    }
-    const installed = () => setInstallEvent(null)
-    window.addEventListener('beforeinstallprompt', offer)
-    window.addEventListener('appinstalled', installed)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', offer)
-      window.removeEventListener('appinstalled', installed)
-    }
   }, [])
 
   // O botão Voltar do celular volta ao início ou pergunta antes de abandonar a partida.
@@ -77,13 +61,12 @@ export function App() {
   }, [phase, playing])
 
   const start = () => dispatch({ type: 'start', ...createRound(settings, state.used) })
-  const install = installEvent && (() => void installEvent.prompt().then(() => setInstallEvent(null)))
   const props = { state, dispatch }
 
   return (
     <div className="app">
       <AnimatePresence mode="wait" initial={false}>
-        {phase === 'home' && <Home key="home" {...props} install={install} />}
+        {phase === 'home' && <Home key="home" {...props} />}
         {phase === 'setup' && <Setup key="setup" {...props} onStart={start} />}
         {round && phase === 'deal' && <Deal key="deal" {...props} round={round} />}
         {round && phase === 'ready' && <Ready key="ready" {...props} round={round} />}

@@ -29,7 +29,7 @@ button:disabled { cursor: default; }
 ul, ol { list-style: none; padding: 0; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
-main:focus { outline: none; }
+main:focus, .sheet-body:focus { outline: none; }
 
 .app { position: relative; height: 100dvh; max-width: 480px; margin-inline: auto; overflow: hidden; background: var(--ink); container-type: inline-size; }
 @media (min-width: 520px) {
@@ -236,6 +236,8 @@ main:focus { outline: none; }
 .sheet h2 { font-size: 1.5rem; }
 .sheet .card { height: min(58dvh, 480px); }
 .sheet .suspect { background: var(--line); }
+.invite { display: flex; align-items: center; gap: 16px; }
+.invite img { flex: none; border-radius: var(--cut); }
 .rules { display: grid; gap: 14px; counter-reset: r; }
 .rules li { position: relative; padding-left: 40px; counter-increment: r; }
 .rules li::before { content: counter(r); position: absolute; left: 0; top: -2px; font: 400 1.5rem/1.2 var(--display); color: var(--red); }

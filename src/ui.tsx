@@ -58,6 +58,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     const dialog = ref.current!
     if (!dialog.open) dialog.showModal()
+    // Foco na folha, não no primeiro botão: nenhuma opção aparece pré-escolhida.
+    dialog.querySelector<HTMLElement>('.sheet-body')?.focus()
     return () => dialog.close()
   }, [])
   return (
@@ -71,7 +73,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       }}
       onClick={(e) => e.target === ref.current && onClose()}
     >
-      <div className="sheet-body">
+      <div className="sheet-body" tabIndex={-1}>
         <h2>{title}</h2>
         {children}
       </div>

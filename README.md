@@ -65,9 +65,9 @@ Nomes, placar e partidas ficam só no seu aparelho.
 
 ## Instalar no celular
 
-Abra **[impostor.luingry.com.br](https://impostor.luingry.com.br)** e:
+Abra **[impostor.luingry.com.br](https://impostor.luingry.com.br)**. O jogo oferece a instalação sozinho. Se você fechou o convite:
 
-- **Android (Chrome):** toque em **Instalar** na tela inicial do jogo, ou no menu ⋮ e em **Adicionar à tela inicial**.
+- **Android (Chrome):** toque em **Instalar** na tela inicial do jogo.
 - **iPhone (Safari):** toque em **Compartilhar** e em **Adicionar à Tela de Início**.
 
 ## Para quem programa

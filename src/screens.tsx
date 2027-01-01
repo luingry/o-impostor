@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type Dispatch } from 'react'
 import { displayName, roundPoints, timeLeft, type Action, type Round, type State } from './game'
+import { install, installSnoozed, snoozeInstall, useInstallMode } from './install'
 import { sfx } from './sound'
 import { Button, Confetti, Screen, SecretCard, Sheet, clock, fit } from './ui'
 
@@ -12,9 +13,19 @@ type RoundProps = Props & { round: Round }
 
 const names = (list: string[]) => new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(list)
 
-export function Home({ dispatch, state, install }: Props & { install: (() => void) | null }) {
+export function Home({ dispatch, state }: Props) {
   const [help, setHelp] = useState(false)
+  const [inviting, setInviting] = useState(false)
+  const installMode = useInstallMode()
   const { sound } = state.settings
+
+  // Convida sozinho, depois que a abertura assenta.
+  useEffect(() => {
+    if (!installMode || installSnoozed()) return
+    const id = setTimeout(() => setInviting(true), 1400)
+    return () => clearTimeout(id)
+  }, [installMode])
+
   return (
     <Screen className="home">
       <div className="home-art" aria-hidden="true">
@@ -38,9 +49,18 @@ export function Home({ dispatch, state, install }: Props & { install: (() => voi
         <Button onClick={() => dispatch({ type: 'go', phase: 'setup' })}>Jogar</Button>
         <div className="home-links">
           <Button variant="ghost" onClick={() => setHelp(true)}>Como jogar</Button>
-          {install && <Button variant="ghost" onClick={install}>Instalar</Button>}
+          {installMode && <Button variant="ghost" onClick={() => setInviting(true)}>Instalar</Button>}
         </div>
       </div>
+      {inviting && !help && installMode && (
+        <InstallSheet
+          ios={installMode === 'ios'}
+          onClose={() => {
+            snoozeInstall()
+            setInviting(false)
+          }}
+        />
+      )}
       {help && (
         <Sheet title="Como jogar" onClose={() => setHelp(false)}>
           <ol className="rules">
@@ -54,6 +74,31 @@ export function Home({ dispatch, state, install }: Props & { install: (() => voi
         </Sheet>
       )}
     </Screen>
+  )
+}
+
+function InstallSheet({ ios, onClose }: { ios: boolean; onClose: () => void }) {
+  return (
+    <Sheet title="Instale O Impostor" onClose={onClose}>
+      <div className="invite">
+        <img src="/icons/icon-192.png" alt="" width="84" height="84" />
+        <p>Fica na tela inicial do celular, abre em tela cheia e funciona sem internet.</p>
+      </div>
+      {ios ? (
+        <>
+          <ol className="rules">
+            <li><b>Toque em Compartilhar.</b> É o quadrado com a seta para cima. Se não aparecer, toque antes em ⋯.</li>
+            <li><b>Escolha Adicionar à Tela de Início.</b> Role a lista se precisar.</li>
+          </ol>
+          <Button onClick={onClose}>Entendi</Button>
+        </>
+      ) : (
+        <div className="pair">
+          <Button variant="ghost" onClick={onClose}>Agora não</Button>
+          <Button onClick={() => { onClose(); void install() }}>Instalar</Button>
+        </div>
+      )}
+    </Sheet>
   )
 }
 
