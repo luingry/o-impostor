@@ -1,4 +1,4 @@
-import { CATEGORIES } from './words'
+import { CATEGORIES, similarWords } from './words'
 
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 16
@@ -11,14 +11,16 @@ export interface Player {
   name: string
 }
 
+export type Hint = 'none' | 'category' | 'similar'
+
 export interface Settings {
   players: Player[]
   impostors: number
   /** Duração da conversa em segundos; 0 = sem limite. */
   seconds: number
   categories: string[]
-  /** Mostra a categoria da palavra ao impostor. */
-  hint: boolean
+  /** O que o impostor vê na carta dele. */
+  hint: Hint
   sound: boolean
 }
 
@@ -27,6 +29,8 @@ export type Outcome = 'innocents' | 'escaped' | 'guessed'
 export interface Round {
   word: string
   categoryId: string
+  /** Palavra parecida, usada como dica do impostor. */
+  similar: string
   impostorIds: string[]
   starterId: string
   dealIndex: number
@@ -103,6 +107,7 @@ export function createRound(settings: Settings, used: string[], rng: Rng = secur
   const round: Round = {
     word: draw.word,
     categoryId: draw.categoryId,
+    similar: pick(similarWords(draw.categoryId, draw.word), rng),
     impostorIds: sample(ids, Math.min(settings.impostors, maxImpostors(ids.length)), rng),
     starterId: pick(ids, rng),
     dealIndex: 0,
@@ -215,7 +220,7 @@ export const initialState = (): State => ({
     impostors: 1,
     seconds: 180,
     categories: CATEGORIES.map((c) => c.id),
-    hint: true,
+    hint: 'category',
     sound: true,
   },
   round: null,
@@ -230,7 +235,10 @@ export function loadState(): State {
     if (!saved?.settings?.players?.length) return fresh
     const settings = clampSettings({ ...fresh.settings, ...saved.settings })
     settings.categories = settings.categories.filter((id) => CATEGORIES.some((c) => c.id === id))
-    return { ...fresh, ...saved, settings }
+    // Versão 1.0 guardava a dica como sim/não e rodadas sem palavra parecida.
+    if (typeof settings.hint === 'boolean') settings.hint = settings.hint ? 'category' : 'none'
+    const stale = saved.round && !saved.round.similar
+    return { ...fresh, ...saved, settings, ...(stale && { phase: 'home', round: null }) }
   } catch {
     return fresh
   }

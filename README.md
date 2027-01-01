@@ -29,7 +29,7 @@
 <p align="center">
   <img src="docs/inicio.webp" alt="Tela inicial: uma multidão de rostos iguais e, no meio, o impostor tirando a máscara" width="24%" />
   <img src="docs/inocente.webp" alt="Carta de um inocente, com a palavra Brigadeiro" width="24%" />
-  <img src="docs/impostor.webp" alt="Carta do impostor, sem a palavra" width="24%" />
+  <img src="docs/impostor.webp" alt="Carta do impostor: no lugar da palavra, só uma dica" width="24%" />
   <img src="docs/revelacao.webp" alt="Revelação: Bruno é impostor" width="24%" />
 </p>
 
@@ -50,12 +50,12 @@ Juntem de 3 a 16 pessoas e um celular. Não precisa de conta nem de internet dep
 
 ## Do jeito da sua turma
 
-<img src="docs/ajustes.webp" alt="Ajustes da partida: impostores, tempo de conversa e categorias" width="250" align="right" />
+<img src="docs/ajustes.webp" alt="Ajustes da partida: dica para o impostor, tempo de conversa e categorias" width="250" align="right" />
 
 - **Tempo:** de 30 segundos a 15 minutos, ou sem limite. Dá para pausar e somar 1 minuto no meio da conversa.
-- **Categorias:** 12 temas com 40 palavras cada, de Comida a Personagens. As palavras não se repetem até acabarem.
+- **Categorias:** 12 temas com 40 palavras ou mais cada, de Comida a Personagens. As palavras não se repetem até acabarem.
 - **Impostores:** até 3, conforme o número de jogadores.
-- **Dica para o impostor:** mostra a categoria da palavra. Desligue para uma partida mais difícil.
+- **Dica para o impostor:** escolha entre a categoria, uma palavra parecida (a palavra é Pizza, ele vê Lasanha) ou nenhuma.
 - **Esqueceu a palavra?** Reveja sua carta sem parar a rodada.
 - **Placar:** fica salvo entre as rodadas, e a partida continua de onde parou se o app fechar.
 
@@ -83,13 +83,13 @@ pnpm build    # gera dist/
 
 | Onde | O quê |
 | --- | --- |
-| [`src/words.ts`](src/words.ts) | Categorias e palavras |
+| [`src/words.ts`](src/words.ts) | Categorias e palavras, agrupadas por semelhança |
 | [`src/game.ts`](src/game.ts) | Regras, sorteio, relógio e placar |
 | [`src/screens.tsx`](src/screens.tsx), [`src/setup.tsx`](src/setup.tsx) | Telas |
 | [`src/sound.ts`](src/sound.ts) | Sons, sintetizados no próprio navegador |
 | [`art/`](art) | Prompts e exportação das ilustrações |
 
-**Quer sugerir palavras?** Edite `src/words.ts` e abra um pull request. Uma categoria nova também precisa de um ícone em `public/img/cat/<id>.webp`.
+**Quer sugerir palavras?** Edite `src/words.ts` e abra um pull request. Ponha a palavra no grupo das parecidas, porque a dica do impostor sai dali. Uma categoria nova também precisa de um ícone em `public/img/cat/<id>.webp`.
 
 As ilustrações foram geradas com Gemini.
 

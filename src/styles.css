@@ -107,6 +107,7 @@ main:focus { outline: none; }
 .segments button { position: relative; height: 52px; font: 400 1.25rem var(--display); border-radius: var(--cut); }
 .segments button:disabled { opacity: 0.28; }
 .segments b { position: relative; font-weight: 400; }
+.segments .segment-text { font-size: 0.9375rem; }
 .segment-on { position: absolute; inset: 0; background: var(--red); border-radius: var(--cut); }
 .time-control { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; padding: 5px; background: var(--panel); border-radius: var(--cut); }
 .time-control output { text-align: center; font: 400 1.875rem/1 var(--display); }
@@ -127,13 +128,6 @@ main:focus { outline: none; }
 .cat img { width: 76px; height: 76px; mix-blend-mode: screen; filter: grayscale(1) brightness(0.55); transition: filter 0.25s, transform 0.35s var(--ease); transform: scale(0.88); }
 .cat[aria-pressed='true'] { color: var(--bone); box-shadow: inset 0 0 0 3px var(--red); }
 .cat[aria-pressed='true'] img { filter: none; transform: none; }
-.switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--panel); border-radius: var(--cut); cursor: pointer; }
-.switch b, .switch small { display: block; }
-.switch small { color: var(--muted); font-size: 0.9375rem; }
-.switch input { appearance: none; flex: none; position: relative; width: 58px; height: 34px; border-radius: 17px; background: var(--line); cursor: pointer; transition: background-color 0.2s; }
-.switch input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--bone); transition: transform 0.25s var(--ease); }
-.switch input:checked { background: var(--red); }
-.switch input:checked::after { transform: translateX(24px); }
 
 /* Cartas */
 .deal { background: var(--red); overflow: hidden; }

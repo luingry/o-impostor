@@ -4,7 +4,7 @@ import {
   type ButtonHTMLAttributes, type CSSProperties, type PointerEvent, type ReactNode,
 } from 'react'
 import { categoryById } from './words'
-import type { Round } from './game'
+import type { Hint, Round } from './game'
 import { sfx } from './sound'
 
 /** Corpo de letra que cabe na largura do contêiner sem quebrar palavras. */
@@ -104,7 +104,7 @@ function useDecoded(text: string, active: boolean) {
 interface SecretCardProps {
   round: Round
   playerId: string
-  hint: boolean
+  hint: Hint
   onSeen?: () => void
 }
 
@@ -116,7 +116,8 @@ export function SecretCard({ round, playerId, hint, onSeen }: SecretCardProps) {
   const impostor = round.impostorIds.includes(playerId)
   const secret = impostor ? 'Impostor' : round.word
   const decoded = useDecoded(secret, open)
-  const category = categoryById(round.categoryId)?.name
+  const category = `Categoria: ${categoryById(round.categoryId)?.name}`
+  const impostorHint = { none: 'Finja que sabe a palavra', category, similar: `Parecida com: ${round.similar}` }[hint]
 
   const show = () => {
     if (open) return
@@ -176,7 +177,7 @@ export function SecretCard({ round, playerId, hint, onSeen }: SecretCardProps) {
         <span className="card-text">
           <small>{impostor ? 'Você é o' : 'A palavra é'}</small>
           <strong style={fit(secret, 13)}>{decoded}</strong>
-          <small>{impostor && !hint ? 'Finja que sabe a palavra' : `Categoria: ${category}`}</small>
+          <small>{impostor ? impostorHint : category}</small>
         </span>
       </span>
     </button>

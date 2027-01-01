@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
-  createRound, displayName, drawWord, initialState, maxImpostors, reducer, timeLeft,
+  createRound, displayName, drawWord, initialState, loadState, maxImpostors, reducer, timeLeft,
   type Action, type State,
 } from './game'
-import { CATEGORIES } from './words'
+import { CATEGORIES, similarWords } from './words'
 
 const setup = (players: number, patch: Partial<State['settings']> = {}): State => {
   const s = initialState()
@@ -22,6 +22,15 @@ describe('palavras', () => {
       expect(c.words.every((w) => w.length > 0)).toBe(true)
       expect(c.words.length, c.name).toBeGreaterThanOrEqual(40)
     }
+  })
+
+  it('toda palavra tem uma parecida para servir de dica', () => {
+    for (const c of CATEGORIES)
+      for (const w of c.words) {
+        const near = similarWords(c.id, w)
+        expect(near.length, `${c.name}: ${w}`).toBeGreaterThan(0)
+        expect(near).not.toContain(w)
+      }
   })
 
   it('não repete até esgotar a categoria e depois recomeça', () => {
@@ -52,6 +61,26 @@ describe('sorteio', () => {
       for (const id of round.impostorIds) counts[id] = (counts[id] ?? 0) + 1
     }
     for (let i = 0; i < 6; i++) expect(counts[`p${i}`]).toBeGreaterThan(800)
+  })
+})
+
+describe('estado salvo', () => {
+  const load = (saved: unknown) => {
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(saved) })
+    return loadState()
+  }
+
+  it('converte a dica antiga e descarta rodada sem palavra parecida', () => {
+    const old = start(setup(4))
+    const { similar: _, ...round } = old.round!
+    const s = load({ ...old, round, settings: { ...old.settings, hint: false } })
+    expect([s.phase, s.round, s.settings.hint]).toEqual(['home', null, 'none'])
+    expect(s.settings.players).toHaveLength(4)
+  })
+
+  it('retoma a rodada em andamento', () => {
+    const now = start(setup(4, { hint: 'similar' }))
+    expect(load(now)).toEqual(now)
   })
 })
 

@@ -2,13 +2,19 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useRef, type Dispatch } from 'react'
 import {
   MAX_PLAYERS, MAX_SECONDS, MIN_PLAYERS, MIN_SECONDS, NAME_MAX, maxImpostors, newId,
-  type Action, type State,
+  type Action, type Hint, type State,
 } from './game'
 import { sfx } from './sound'
 import { Button, Screen, clock } from './ui'
 import { CATEGORIES } from './words'
 
 const PRESETS = [60, 180, 300, 480]
+
+const HINTS: { id: Hint; label: string; note: string }[] = [
+  { id: 'none', label: 'Sem dica', note: 'O impostor só sabe que é o impostor. Mais difícil para ele.' },
+  { id: 'category', label: 'Categoria', note: 'O impostor vê a categoria. Ex.: a palavra é Pizza, ele vê Comida.' },
+  { id: 'similar', label: 'Parecida', note: 'O impostor vê uma palavra parecida. Ex.: a palavra é Pizza, ele vê Lasanha.' },
+]
 
 export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Dispatch<Action>; onStart: () => void }) {
   const { settings } = state
@@ -106,6 +112,19 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
         {limit < 3 && <p className="note">Para {limit + 1} impostores, joguem com {limit * 2 + 3} pessoas ou mais.</p>}
       </section>
 
+      <section aria-labelledby="t-hint">
+        <div className="section-head"><h2 id="t-hint">Dica para o impostor</h2></div>
+        <div className="segments" role="radiogroup" aria-labelledby="t-hint">
+          {HINTS.map((h) => (
+            <button key={h.id} type="button" role="radio" className="segment-text" aria-checked={hint === h.id} onClick={() => { sfx.tap(); set({ hint: h.id }) }}>
+              {hint === h.id && <motion.span layoutId="seg-hint" className="segment-on" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+              <b>{h.label}</b>
+            </button>
+          ))}
+        </div>
+        <p className="note" aria-live="polite">{HINTS.find((h) => h.id === hint)?.note}</p>
+      </section>
+
       <section aria-labelledby="t-time">
         <div className="section-head"><h2 id="t-time">Tempo de conversa</h2></div>
         <div className="time-control">
@@ -136,16 +155,6 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
             </button>
           ))}
         </div>
-      </section>
-
-      <section>
-        <label className="switch">
-          <span>
-            <b>Dica para o impostor</b>
-            <small>Ele vê a categoria da palavra.</small>
-          </span>
-          <input type="checkbox" role="switch" checked={hint} onChange={(e) => { sfx.tap(); set({ hint: e.target.checked }) }} />
-        </label>
       </section>
 
       <footer className="dock">
