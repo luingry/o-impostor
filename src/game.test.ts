@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest'
+import {
+  createRound, displayName, drawWord, initialState, maxImpostors, reducer, timeLeft,
+  type Action, type State,
+} from './game'
+import { CATEGORIES } from './words'
+
+const setup = (players: number, patch: Partial<State['settings']> = {}): State => {
+  const s = initialState()
+  return {
+    ...s,
+    settings: { ...s.settings, players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: '' })), ...patch },
+  }
+}
+const run = (state: State, ...actions: Action[]) => actions.reduce(reducer, state)
+const start = (state: State) => run(state, { type: 'start', ...createRound(state.settings, state.used) })
+
+describe('palavras', () => {
+  it('não tem palavra repetida nem vazia dentro da categoria', () => {
+    for (const c of CATEGORIES) {
+      expect(new Set(c.words).size, c.name).toBe(c.words.length)
+      expect(c.words.every((w) => w.length > 0)).toBe(true)
+      expect(c.words.length, c.name).toBeGreaterThanOrEqual(40)
+    }
+  })
+
+  it('não repete até esgotar a categoria e depois recomeça', () => {
+    const size = CATEGORIES[0].words.length
+    let used: string[] = ['bichos:Gato']
+    const seen = new Set<string>()
+    for (let i = 0; i < size; i++) {
+      const d = drawWord(['comida'], used)
+      seen.add(d.word)
+      used = d.used
+    }
+    expect(seen.size).toBe(size)
+    expect(drawWord(['comida'], used).used).toHaveLength(2)
+  })
+})
+
+describe('sorteio', () => {
+  it('limita impostores pelo número de jogadores', () => {
+    expect([3, 4, 5, 6, 7, 16].map(maxImpostors)).toEqual([1, 1, 2, 2, 3, 3])
+    expect(run(setup(7, { impostors: 3 }), { type: 'settings', patch: { players: setup(3).settings.players } }).settings.impostors).toBe(1)
+  })
+
+  it('sorteia impostores distintos e distribui por todos os lugares', () => {
+    const counts: Record<string, number> = {}
+    for (let i = 0; i < 3000; i++) {
+      const { round } = createRound(setup(6, { impostors: 2 }).settings, [])
+      expect(new Set(round.impostorIds).size).toBe(2)
+      for (const id of round.impostorIds) counts[id] = (counts[id] ?? 0) + 1
+    }
+    for (let i = 0; i < 6; i++) expect(counts[`p${i}`]).toBeGreaterThan(800)
+  })
+})
+
+describe('partida', () => {
+  it('passa por todos os jogadores antes da conversa', () => {
+    let s = start(setup(3))
+    s = run(s, { type: 'dealNext' }, { type: 'dealNext' })
+    expect(s.phase).toBe('deal')
+    expect(run(s, { type: 'dealNext' }).phase).toBe('ready')
+  })
+
+  it('pausa, retoma e soma tempo sem perder segundos', () => {
+    let s = run(start(setup(4, { seconds: 60 })), { type: 'talk', now: 1000 })
+    expect(timeLeft(s.round!, 11_000)).toBe(50_000)
+    s = run(s, { type: 'pause', now: 11_000 })
+    expect(timeLeft(s.round!, 99_000)).toBe(50_000)
+    s = run(s, { type: 'addTime', ms: 30_000 }, { type: 'resume', now: 100_000 })
+    expect(timeLeft(s.round!, 100_000)).toBe(80_000)
+    expect(timeLeft(s.round!, 999_000)).toBe(0)
+  })
+
+  it('sem limite não liga o relógio', () => {
+    expect(run(start(setup(4, { seconds: 0 })), { type: 'talk', now: 5 }).round!.endsAt).toBeNull()
+  })
+
+  it('impostor pego que erra a palavra dá ponto aos inocentes', () => {
+    let s = start(setup(4))
+    const [impostor] = s.round!.impostorIds
+    s = run(s, { type: 'accuse', ids: [impostor] }, { type: 'revealed' })
+    expect(s.phase).toBe('guess')
+    s = run(s, { type: 'guess', correct: false }, { type: 'guess', correct: false })
+    expect(s.round!.outcome).toBe('innocents')
+    expect(s.scores[impostor]).toBe(0)
+    expect(Object.values(s.scores).reduce((a, b) => a + b)).toBe(3)
+  })
+
+  it('impostor pego que acerta vence com 1 ponto', () => {
+    let s = start(setup(4))
+    const [impostor] = s.round!.impostorIds
+    s = run(s, { type: 'accuse', ids: [impostor] }, { type: 'revealed' }, { type: 'guess', correct: true })
+    expect(s.round!.outcome).toBe('guessed')
+    expect(s.scores[impostor]).toBe(1)
+  })
+
+  it('com dois impostores, deixar um escapar dá a vitória aos dois', () => {
+    let s = start(setup(5, { impostors: 2 }))
+    const [a, b] = s.round!.impostorIds
+    const innocent = s.settings.players.find((p) => p.id !== a && p.id !== b)!.id
+    s = run(s, { type: 'accuse', ids: [a, innocent] }, { type: 'revealed' })
+    expect(s.round!.outcome).toBe('escaped')
+    expect([s.scores[a], s.scores[b], s.scores[innocent]]).toEqual([2, 2, 0])
+  })
+
+  it('usa a posição quando o nome está vazio', () => {
+    expect(displayName(setup(3).settings.players, 'p1')).toBe('Jogador 2')
+  })
+})
