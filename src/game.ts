@@ -236,13 +236,14 @@ export function loadState(): State {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as State | null
     if (!saved?.settings?.players?.length) return fresh
     const settings = clampSettings({ ...fresh.settings, ...saved.settings })
-    settings.categories = settings.categories.filter((id) => CATEGORIES.some((c) => c.id === id))
     // Até a versão 1 todas vinham marcadas; quem nunca mexeu passa ao novo padrão, sem nenhuma.
     const { version = 1, known = 12 } = saved as Partial<State> & { known?: number }
     if (version < 2 && settings.categories.length === known) settings.categories = []
-    // Versão 1.0 guardava a dica como sim/não e rodadas sem palavra parecida.
+    settings.categories = settings.categories.filter((id) => CATEGORIES.some((c) => c.id === id))
+    // Versão 1.0 guardava a dica como sim/não e rodadas sem palavra parecida; palavras e categorias também podem sair do jogo.
     if (typeof settings.hint === 'boolean') settings.hint = settings.hint ? 'category' : 'none'
-    const stale = saved.round && !saved.round.similar
+    const { round } = saved
+    const stale = round && !similarWords(round.categoryId, round.word).includes(round.similar)
     return { ...fresh, ...saved, version: fresh.version, settings, ...(stale && { phase: 'home', round: null }) }
   } catch {
     return fresh

@@ -85,6 +85,9 @@ describe('estado salvo', () => {
     const from = (categories: string[], extra: object) => load({ ...s, ...extra, settings: { ...s.settings, categories } }).settings.categories
     expect(from(ids.slice(0, 12), { version: undefined })).toEqual([])
     expect(from(ids, { version: undefined, known: 24 })).toEqual([])
+    // 'acoes' saiu do jogo e ainda aparece em saves antigos.
+    expect(from([...ids.slice(0, 23), 'acoes'], { version: undefined, known: 24 })).toEqual([])
+    expect(from(['acoes', 'terror'], {})).toEqual(['terror'])
     expect(from(ids.slice(0, 3), { version: undefined, known: 24 })).toEqual(ids.slice(0, 3))
     expect(from(ids, {})).toEqual(ids)
   })
