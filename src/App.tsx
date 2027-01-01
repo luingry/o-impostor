@@ -62,7 +62,8 @@ export function App() {
     return () => window.removeEventListener('popstate', back)
   }, [phase, playing])
 
-  const start = () => dispatch({ type: 'start', ...createRound(settings, state.used) })
+  const start = () =>
+    dispatch(settings.categories.length ? { type: 'start', ...createRound(settings, state.used) } : { type: 'go', phase: 'setup' })
   const props = { state, dispatch }
 
   return (

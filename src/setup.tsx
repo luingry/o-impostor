@@ -22,7 +22,8 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
   const list = useRef<HTMLUListElement>(null)
   const set = (patch: Partial<State['settings']>) => dispatch({ type: 'settings', patch })
   const limit = maxImpostors(players.length)
-  const all = categories.length === CATEGORIES.length
+  const chosen = categories.length
+  const cats = useRef<HTMLElement>(null)
 
   const addPlayer = () => {
     if (players.length >= MAX_PLAYERS) return
@@ -140,11 +141,16 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
         </div>
       </section>
 
-      <section aria-labelledby="t-cats">
+      <section aria-labelledby="t-cats" ref={cats}>
         <div className="section-head">
-          <h2 id="t-cats">Categorias</h2>
-          <button type="button" className="link" onClick={() => { sfx.tap(); set({ categories: all ? [] : CATEGORIES.map((c) => c.id) }) }}>
-            {all ? 'Limpar' : 'Marcar todas'}
+          <div>
+            <h2 id="t-cats">Categorias</h2>
+            <p className="note" aria-live="polite">
+              {chosen ? `${chosen} de ${CATEGORIES.length} ${chosen === 1 ? 'selecionada' : 'selecionadas'}` : 'Nenhuma selecionada'}
+            </p>
+          </div>
+          <button type="button" className="link" onClick={() => { sfx.tap(); set({ categories: chosen ? [] : CATEGORIES.map((c) => c.id) }) }}>
+            {chosen ? 'Limpar' : 'Marcar todas'}
           </button>
         </div>
         <div className="cats">
@@ -158,9 +164,13 @@ export function Setup({ state, dispatch, onStart }: { state: State; dispatch: Di
       </section>
 
       <footer className="dock">
-        <Button onClick={onStart} disabled={!categories.length}>
-          {categories.length ? 'Distribuir cartas' : 'Escolha uma categoria'}
-        </Button>
+        {chosen ? (
+          <Button onClick={onStart}>Distribuir cartas</Button>
+        ) : (
+          <Button onClick={() => cats.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+            Escolher categorias
+          </Button>
+        )}
       </footer>
     </Screen>
   )

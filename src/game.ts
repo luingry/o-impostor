@@ -52,8 +52,7 @@ export interface State {
   round: Round | null
   scores: Record<string, number>
   used: string[]
-  /** Quantas categorias existiam quando o estado foi salvo. */
-  known: number
+  version: number
 }
 
 export type Rng = () => number
@@ -221,14 +220,14 @@ export const initialState = (): State => ({
     players: Array.from({ length: 4 }, () => ({ id: newId(), name: '' })),
     impostors: 1,
     seconds: 180,
-    categories: CATEGORIES.map((c) => c.id),
+    categories: [],
     hint: 'category',
     sound: true,
   },
   round: null,
   scores: {},
   used: [],
-  known: CATEGORIES.length,
+  version: 2,
 })
 
 export function loadState(): State {
@@ -238,13 +237,13 @@ export function loadState(): State {
     if (!saved?.settings?.players?.length) return fresh
     const settings = clampSettings({ ...fresh.settings, ...saved.settings })
     settings.categories = settings.categories.filter((id) => CATEGORIES.some((c) => c.id === id))
-    // Quem jogava com todas as categorias continua com todas quando entram novas.
-    const known = saved.known ?? 12
-    if (CATEGORIES.slice(0, known).every((c) => settings.categories.includes(c.id))) settings.categories = fresh.settings.categories
+    // Até a versão 1 todas vinham marcadas; quem nunca mexeu passa ao novo padrão, sem nenhuma.
+    const { version = 1, known = 12 } = saved as Partial<State> & { known?: number }
+    if (version < 2 && settings.categories.length === known) settings.categories = []
     // Versão 1.0 guardava a dica como sim/não e rodadas sem palavra parecida.
     if (typeof settings.hint === 'boolean') settings.hint = settings.hint ? 'category' : 'none'
     const stale = saved.round && !saved.round.similar
-    return { ...fresh, ...saved, known: fresh.known, settings, ...(stale && { phase: 'home', round: null }) }
+    return { ...fresh, ...saved, version: fresh.version, settings, ...(stale && { phase: 'home', round: null }) }
   } catch {
     return fresh
   }

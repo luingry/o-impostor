@@ -9,7 +9,7 @@ const setup = (players: number, patch: Partial<State['settings']> = {}): State =
   const s = initialState()
   return {
     ...s,
-    settings: { ...s.settings, players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: '' })), ...patch },
+    settings: { ...s.settings, categories: CATEGORIES.map((c) => c.id), players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: '' })), ...patch },
   }
 }
 const run = (state: State, ...actions: Action[]) => actions.reduce(reducer, state)
@@ -78,13 +78,15 @@ describe('estado salvo', () => {
     expect(s.settings.players).toHaveLength(4)
   })
 
-  it('inclui categorias novas só para quem jogava com todas', () => {
+  it('começa sem categorias e limpa a seleção padrão antiga só uma vez', () => {
+    expect(initialState().settings.categories).toEqual([])
     const ids = CATEGORIES.map((c) => c.id)
     const s = setup(4)
-    const old = (categories: string[]) => load({ ...s, known: undefined, settings: { ...s.settings, categories } }).settings.categories
-    expect(old(ids.slice(0, 12))).toEqual(ids)
-    expect(old(ids.slice(0, 11))).toEqual(ids.slice(0, 11))
-    expect(load({ ...s, settings: { ...s.settings, categories: ids.slice(0, 12) } }).settings.categories).toHaveLength(12)
+    const from = (categories: string[], extra: object) => load({ ...s, ...extra, settings: { ...s.settings, categories } }).settings.categories
+    expect(from(ids.slice(0, 12), { version: undefined })).toEqual([])
+    expect(from(ids, { version: undefined, known: 24 })).toEqual([])
+    expect(from(ids.slice(0, 3), { version: undefined, known: 24 })).toEqual(ids.slice(0, 3))
+    expect(from(ids, {})).toEqual(ids)
   })
 
   it('retoma a rodada em andamento', () => {

@@ -12,7 +12,6 @@ const category = (id: string, name: string, text: string): Category => {
 }
 
 // Vírgula separa palavras; barra separa grupos. Todo grupo precisa de pelo menos duas palavras.
-// Categoria nova entra sempre no fim: loadState usa a posição para saber quais o jogador já conhecia.
 export const CATEGORIES: Category[] = [
   category('comida', 'Comida', `
     Pizza, Lasanha, Macarrão | Hambúrguer, Cachorro-quente, Misto-quente | Brigadeiro, Chocolate | Pudim, Gelatina | Sorvete, Açaí |
